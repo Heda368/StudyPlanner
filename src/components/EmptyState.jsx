@@ -1,4 +1,4 @@
-import { ClipboardList, Plus, SearchX } from 'lucide-react'
+import { ScrollText, SearchX, Swords } from 'lucide-react'
 
 export default function EmptyState({ icon: Icon, title, text, actionLabel, onAction }) {
   return (
@@ -10,7 +10,7 @@ export default function EmptyState({ icon: Icon, title, text, actionLabel, onAct
       <p>{text}</p>
       {actionLabel && onAction && (
         <button type="button" className="btn btn-primary" onClick={onAction}>
-          <Plus size={17} />
+          <Swords size={17} />
           {actionLabel}
         </button>
       )}
@@ -37,13 +37,13 @@ export function FirstTaskEmpty({ onAdd }) {
   return (
     <div className="empty-state">
       <div className="empty-icon">
-        <ClipboardList size={28} />
+        <ScrollText size={28} />
       </div>
-      <h2>Начните планировать</h2>
-      <p>Добавьте первое учебное задание — и оно появится в этом списке.</p>
+      <h2>Журнал квестов пуст</h2>
+      <p>Примите первый вызов — и в журнале появится ваш первый монстр.</p>
       <button type="button" className="btn btn-primary" onClick={onAdd}>
-        <Plus size={17} />
-        Добавить первое задание
+        <Swords size={17} />
+        Принять вызов
       </button>
     </div>
   )

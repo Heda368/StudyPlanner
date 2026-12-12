@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { AlertTriangle } from 'lucide-react'
+import { Skull } from 'lucide-react'
 
 export default function ConfirmDialog({ task, busy = false, onCancel, onConfirm }) {
   useEffect(() => {
@@ -31,11 +31,12 @@ export default function ConfirmDialog({ task, busy = false, onCancel, onConfirm 
         aria-describedby="confirm-text"
       >
         <div className="confirm-icon">
-          <AlertTriangle size={24} />
+          <Skull size={24} />
         </div>
-        <h2 id="confirm-title">Удалить задание?</h2>
+        <h2 id="confirm-title">Удалить квест?</h2>
         <p id="confirm-text">
-          Задание <strong>«{task.title}»</strong> будет удалено без возможности восстановления.
+          Квест <strong>«{task.title}»</strong> будет вычеркнут из журнала без
+          возможности восстановления.
         </p>
         <div className="confirm-actions">
           <button

@@ -2,42 +2,48 @@ export const STORAGE_KEY = 'study-planner.tasks.v1'
 
 export const VIEWS = {
   upcoming: {
-    label: 'Предстоящие',
-    heading: 'Предстоящие задания',
-    subtitle: 'Держите фокус на ближайших дедлайнах — всё важное перед глазами.',
-    emptyTitle: 'Предстоящих заданий нет',
-    emptyText: 'Отличная работа! Добавьте новое задание, когда появится следующая учебная задача.',
+    label: 'В бою',
+    heading: 'Квесты в бою',
+    subtitle:
+      'Монстры ждут удара. Завершите квест до дедлайна — и заберите награду опытом.',
+    emptyTitle: 'Все монстры повержены',
+    emptyText:
+      'В журнале не осталось активных квестов. Примите новый вызов, когда будете готовы.',
   },
   completed: {
-    label: 'Выполненные',
-    heading: 'Выполненные задания',
-    subtitle: 'Отличная работа! Здесь собрано всё, что вы уже закрыли.',
-    emptyTitle: 'Пока ничего не выполнено',
-    emptyText: 'Отметьте задание галочкой, и оно переедет в этот раздел.',
+    label: 'Побеждены',
+    heading: 'Зал славы',
+    subtitle:
+      'Здесь покоятся побеждённые монстры. Каждая строка летописи — ваш опыт.',
+    emptyTitle: 'Зал славы пока пуст',
+    emptyText:
+      'Нанесите первый удар по монстру — и он попадёт в эту летопись.',
   },
   all: {
-    label: 'Все задания',
-    heading: 'Все задания',
-    subtitle: 'Все учебные задачи в одном месте — удобно планировать неделю.',
-    emptyTitle: 'Список пока пуст',
-    emptyText: 'Добавьте первое учебное задание, чтобы начать планировать.',
+    label: 'Все квесты',
+    heading: 'Журнал квестов',
+    subtitle:
+      'Все монстры, их здоровье и награды — на одном развороте.',
+    emptyTitle: 'Журнал пуст',
+    emptyText:
+      'Примите первый вызов, чтобы начать свою летопись побед.',
   },
 }
 
 export const NAV_ITEMS = [
-  { id: 'all', label: 'Все задания', icon: 'grid' },
-  { id: 'upcoming', label: 'Предстоящие', icon: 'calendar' },
-  { id: 'completed', label: 'Выполненные', icon: 'check' },
+  { id: 'all', label: 'Все квесты', icon: 'scroll' },
+  { id: 'upcoming', label: 'В бою', icon: 'swords' },
+  { id: 'completed', label: 'Побеждены', icon: 'skull' },
 ]
 
 export const SORT_OPTIONS = [
   { value: 'created-desc', label: 'Сначала новые' },
   { value: 'due-asc', label: 'По сроку' },
-  { value: 'priority', label: 'По приоритету' },
+  { value: 'difficulty', label: 'По сложности' },
 ]
 
 export const MODES = [
-  { id: 'list', label: 'Список' },
+  { id: 'list', label: 'Квесты' },
   { id: 'calendar', label: 'Календарь' },
   { id: 'stats', label: 'Статистика' },
 ]

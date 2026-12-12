@@ -1,4 +1,4 @@
-import { Plus, Sparkles } from 'lucide-react'
+import { Sparkles, Swords } from 'lucide-react'
 import { VIEWS } from '../constants'
 import { formatTodayLabel } from '../utils/date'
 
@@ -22,8 +22,8 @@ export default function Topbar({ view, onAdd, disabled = false }) {
         onClick={onAdd}
         disabled={disabled}
       >
-        <Plus size={18} strokeWidth={2.5} />
-        Новое задание
+        <Swords size={18} strokeWidth={2.4} />
+        Принять вызов
       </button>
     </header>
   )

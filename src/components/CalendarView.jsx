@@ -5,11 +5,19 @@ import { format } from 'date-fns'
 import { ru } from 'date-fns/locale'
 import { CalendarDays, CalendarRange } from 'lucide-react'
 import { isOverdue, toISODate } from '../utils/date'
-import { getPriorityRank } from '../utils/priority'
+import { getDifficultyRank } from '../utils/rpg'
 import TaskCard from './TaskCard'
 
 function capitalize(value) {
   return value ? value.charAt(0).toUpperCase() + value.slice(1) : value
+}
+
+function questWord(count) {
+  if (count % 10 === 1 && count % 100 !== 11) return 'квест'
+  if ([2, 3, 4].includes(count % 10) && ![12, 13, 14].includes(count % 100)) {
+    return 'квеста'
+  }
+  return 'квестов'
 }
 
 export default function CalendarView({ tasks, onToggle, onEdit, onDelete }) {
@@ -32,7 +40,7 @@ export default function CalendarView({ tasks, onToggle, onEdit, onDelete }) {
     return [...list].sort(
       (a, b) =>
         Number(a.completed) - Number(b.completed) ||
-        getPriorityRank(a.priority) - getPriorityRank(b.priority) ||
+        getDifficultyRank(a.difficulty) - getDifficultyRank(b.difficulty) ||
         a.title.localeCompare(b.title, 'ru'),
     )
   }, [tasksByDate, selectedKey])
@@ -73,7 +81,7 @@ export default function CalendarView({ tasks, onToggle, onEdit, onDelete }) {
   )
 
   return (
-    <section className="calendar-layout" aria-label="Календарь заданий">
+    <section className="calendar-layout" aria-label="Календарь квестов">
       <div className="calendar-card">
         <div className="calendar-card-head">
           <div className="chart-title">
@@ -81,16 +89,16 @@ export default function CalendarView({ tasks, onToggle, onEdit, onDelete }) {
               <CalendarRange size={17} />
             </span>
             <div>
-              <h2>Календарь</h2>
-              <p>Нажмите на день, чтобы увидеть задания</p>
+              <h2>Календарь битв</h2>
+              <p>Нажмите на день, чтобы увидеть квесты</p>
             </div>
           </div>
           <div className="calendar-legend" aria-hidden="true">
             <span>
-              <i className="calendar-dot is-active" /> в работе
+              <i className="calendar-dot is-active" /> в бою
             </span>
             <span>
-              <i className="calendar-dot is-done" /> выполнено
+              <i className="calendar-dot is-done" /> побежден
             </span>
           </div>
         </div>
@@ -126,7 +134,7 @@ export default function CalendarView({ tasks, onToggle, onEdit, onDelete }) {
 
         <div className="day-panel-meta">
           {dayTasks.length > 0
-            ? `${dayTasks.length} ${dayTasks.length === 1 ? 'задание' : dayTasks.length < 5 ? 'задания' : 'заданий'}`
+            ? `${dayTasks.length} ${questWord(dayTasks.length)}`
             : 'Свободный день'}
         </div>
 
@@ -145,8 +153,8 @@ export default function CalendarView({ tasks, onToggle, onEdit, onDelete }) {
         ) : (
           <div className="day-empty">
             <CalendarDays size={26} />
-            <h3>На этот день заданий нет</h3>
-            <p>Выберите другой день или добавьте новое задание.</p>
+            <h3>В этот день монстров нет</h3>
+            <p>Выберите другую дату или примите новый вызов.</p>
           </div>
         )}
       </div>

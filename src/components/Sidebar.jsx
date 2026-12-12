@@ -1,17 +1,16 @@
 import {
   CalendarClock,
-  CheckCircle2,
   Database,
-  GraduationCap,
-  LayoutGrid,
-  Lightbulb,
+  ScrollText,
+  Skull,
+  Swords,
 } from 'lucide-react'
 import { NAV_ITEMS } from '../constants'
 
 const NAV_ICONS = {
-  grid: LayoutGrid,
-  calendar: CalendarClock,
-  check: CheckCircle2,
+  scroll: ScrollText,
+  swords: Swords,
+  skull: Skull,
 }
 
 export default function Sidebar({ view, counts, stats, onChangeView }) {
@@ -21,16 +20,16 @@ export default function Sidebar({ view, counts, stats, onChangeView }) {
     <aside className="sidebar">
       <div className="brand">
         <div className="brand-logo">
-          <GraduationCap size={24} strokeWidth={2.2} />
+          <Swords size={24} strokeWidth={2.1} />
         </div>
         <div className="brand-text">
-          <strong>Study Planner</strong>
-          <span>твой учебный ритм</span>
+          <strong>RPG-Планер</strong>
+          <span>битва с дедлайнами</span>
         </div>
       </div>
 
-      <nav className="nav" aria-label="Разделы заданий">
-        <p className="nav-label">Меню</p>
+      <nav className="nav" aria-label="Разделы квестов">
+        <p className="nav-label">Журнал героя</p>
         {NAV_ITEMS.map((item) => {
           const Icon = NAV_ICONS[item.icon]
           return (
@@ -54,35 +53,35 @@ export default function Sidebar({ view, counts, stats, onChangeView }) {
           className="progress-ring"
           style={{ '--progress': `${percent}%` }}
           role="img"
-          aria-label={`Выполнено ${percent}% заданий`}
+          aria-label={`Побеждено ${percent}% монстров`}
         >
           <div className="progress-ring-inner">
             <strong>{percent}%</strong>
-            <span>готово</span>
+            <span>побеждено</span>
           </div>
         </div>
         <div className="progress-info">
-          <span className="progress-label">Прогресс</span>
+          <span className="progress-label">Летопись побед</span>
           <strong>
             {stats.completed} из {stats.total}
           </strong>
-          <span>заданий выполнено</span>
+          <span>монстров повержено</span>
         </div>
       </div>
 
       <div className="sidebar-tip">
         <div className="tip-icon">
-          <Lightbulb size={16} />
+          <CalendarClock size={16} />
         </div>
         <div>
-          <strong>Совет дня</strong>
-          <p>Разбивайте большие задачи на маленькие шаги — так проще начать.</p>
+          <strong>Совет героя</strong>
+          <p>Разбейте босса на испытания — каждый шаг отнимает у него здоровье.</p>
         </div>
       </div>
 
       <div className="sidebar-note">
         <Database size={14} />
-        <span>Задания синхронизируются с Supabase</span>
+        <span>Квесты синхронизируются с Supabase</span>
       </div>
     </aside>
   )

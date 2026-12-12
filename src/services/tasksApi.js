@@ -1,33 +1,61 @@
 import { STORAGE_KEY } from '../constants'
 import { supabase } from '../supabaseClient'
-import { normalizePriority } from '../utils/priority'
+import { difficultyFromHp, getDifficulty } from '../utils/rpg'
 
 /*
  * Слой работы с таблицами public.tasks и public.subtasks.
  *
  * В базе:
- *   tasks:    id, title, subject, description, due_date, status, created_at, priority
+ *   tasks:    id, title, subject, description, due_date, status,
+ *             monster_hp, xp_reward, created_at
  *   subtasks: id, task_id, title, is_completed
  *
- * В интерфейсе задание выглядит так:
+ * В интерфейсе квест выглядит так:
  *   {
  *     id, title, subject, description, dueDate, completed, createdAt,
- *     priority, subtasks: [{ id, title, isCompleted }]
+ *     monsterHp, xpReward, difficulty,
+ *     subtasks: [{ id, title, isCompleted }]
  *   }
  */
 
 const TASK_COLUMNS =
-  'id, title, subject, description, due_date, status, created_at, priority, ' +
-  'subtasks(id, title, is_completed)'
+  'id, title, subject, description, due_date, status, created_at, ' +
+  'monster_hp, xp_reward, subtasks(id, title, is_completed)'
 
 const LEGACY_MIGRATION_KEY = 'study-planner.supabase-migrated.v1'
 
-const COMPLETED_STATUS = 'completed'
-const ACTIVE_STATUS = 'pending'
+const COMPLETED_STATUS = 'Побежден'
+const ACTIVE_STATUS = 'В бою'
+
+const COMPLETED_ALIASES = new Set([
+  'побежден',
+  'побеждён',
+  'completed',
+  'complete',
+  'done',
+  'выполнено',
+])
 
 function normalizeDueDate(value) {
   if (typeof value !== 'string') return ''
   return value.slice(0, 10)
+}
+
+function normalizeStatus(value) {
+  const normalized = String(value ?? '').trim().toLowerCase()
+  return COMPLETED_ALIASES.has(normalized) ? COMPLETED_STATUS : ACTIVE_STATUS
+}
+
+function normalizeHp(value) {
+  const hp = Number(value)
+  if (!Number.isFinite(hp) || hp <= 0) return 100
+  return Math.min(99999, Math.round(hp))
+}
+
+function normalizeXp(value) {
+  const xp = Number(value)
+  if (!Number.isFinite(xp) || xp < 0) return 50
+  return Math.min(99999, Math.round(xp))
 }
 
 function mapSubtaskRow(row) {
@@ -43,7 +71,9 @@ function sortSubtasks(list) {
 }
 
 export function mapRowToTask(row) {
-  const completed = String(row.status ?? '').toLowerCase() === COMPLETED_STATUS
+  const completed = normalizeStatus(row.status) === COMPLETED_STATUS
+  const monsterHp = normalizeHp(row.monster_hp)
+  const xpReward = normalizeXp(row.xp_reward)
 
   return {
     id: String(row.id),
@@ -52,23 +82,30 @@ export function mapRowToTask(row) {
     description: row.description ?? '',
     dueDate: normalizeDueDate(row.due_date),
     completed,
-    priority: normalizePriority(row.priority),
+    monsterHp,
+    xpReward,
+    difficulty: difficultyFromHp(monsterHp),
     createdAt: row.created_at ?? null,
     // Отдельного completed_at в таблице нет, поэтому для сортировки
-    // выполненных используем время создания записи.
+    // побеждённых используем время создания записи.
     completedAt: completed ? row.created_at ?? null : null,
     subtasks: sortSubtasks((row.subtasks ?? []).map(mapSubtaskRow)),
   }
 }
 
 function mapTaskToRow(task) {
+  const difficulty = getDifficulty(task.difficulty)
+  const monsterHp = normalizeHp(task.monsterHp ?? difficulty.hp)
+  const xpReward = normalizeXp(task.xpReward ?? difficulty.xp)
+
   return {
     title: task.title,
     subject: task.subject,
     description: task.description ?? '',
     due_date: task.dueDate,
     status: task.completed ? COMPLETED_STATUS : ACTIVE_STATUS,
-    priority: normalizePriority(task.priority),
+    monster_hp: monsterHp,
+    xp_reward: xpReward,
   }
 }
 
@@ -109,7 +146,7 @@ async function insertSubtasks(taskId, subtasks) {
 }
 
 /**
- * Сохраняет подзадачи задания: удаляет исчезнувшие, обновляет изменённые,
+ * Сохраняет подзадачи квеста: удаляет исчезнувшие, обновляет изменённые,
  * добавляет новые. Благодаря этому id существующих подзадач не меняются.
  */
 async function syncSubtasks(taskId, nextSubtasks, previousSubtasks) {
@@ -218,7 +255,7 @@ export async function removeTask(id) {
   if (error) throw error
 }
 
-/* ---------- Однократный перенос старых заданий из localStorage ---------- */
+/* ---------- Однократный перенос старых квестов из localStorage ---------- */
 
 export function readLegacyTasks() {
   try {
@@ -238,7 +275,7 @@ export function readLegacyTasks() {
         /^\d{4}-\d{2}-\d{2}$/.test(task.dueDate),
     )
   } catch (error) {
-    console.warn('Не удалось прочитать старые задания из localStorage:', error)
+    console.warn('Не удалось прочитать старые квесты из localStorage:', error)
     return []
   }
 }
@@ -261,12 +298,12 @@ export function markLegacyMigrationDone() {
 
 export async function migrateLegacyTasks(legacyTasks) {
   const rows = legacyTasks.map((task) => ({
-    title: task.title.trim(),
-    subject: task.subject?.trim() || 'Без предмета',
-    description: task.description ?? '',
-    due_date: task.dueDate,
-    status: task.completed ? COMPLETED_STATUS : ACTIVE_STATUS,
-    priority: normalizePriority(task.priority),
+    ...mapTaskToRow({
+      ...task,
+      difficulty: task.difficulty ?? 'medium',
+      monsterHp: task.monsterHp ?? getDifficulty('medium').hp,
+      xpReward: task.xpReward ?? getDifficulty('medium').xp,
+    }),
     created_at: task.createdAt || new Date().toISOString(),
   }))
 

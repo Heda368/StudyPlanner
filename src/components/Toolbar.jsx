@@ -19,8 +19,8 @@ export default function Toolbar({
           type="search"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="Поиск по названию, предмету или описанию…"
-          aria-label="Поиск заданий"
+          placeholder="Найти квест по названию, предмету или описанию…"
+          aria-label="Поиск квестов"
         />
         {query && (
           <button
@@ -57,7 +57,7 @@ export default function Toolbar({
             <select
               value={sort}
               onChange={(event) => onSortChange(event.target.value)}
-              aria-label="Сортировка заданий"
+              aria-label="Сортировка квестов"
             >
               {SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>

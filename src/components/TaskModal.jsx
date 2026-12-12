@@ -1,6 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarPlus, Check, PencilLine, Plus, Trash2, X } from 'lucide-react'
-import { DEFAULT_PRIORITY, PRIORITY_OPTIONS, normalizePriority } from '../utils/priority'
+import {
+  Check,
+  HeartPulse,
+  PencilLine,
+  Plus,
+  ScrollText,
+  Sparkles,
+  Swords,
+  Trash2,
+  X,
+} from 'lucide-react'
+import {
+  DEFAULT_DIFFICULTY,
+  DIFFICULTIES,
+  getDifficulty,
+  normalizeDifficulty,
+} from '../utils/rpg'
 
 const SUBJECT_SUGGESTIONS = [
   'Математика',
@@ -22,7 +37,7 @@ const EMPTY_FORM = {
   description: '',
   dueDate: '',
   completed: false,
-  priority: DEFAULT_PRIORITY,
+  difficulty: DEFAULT_DIFFICULTY,
   subtasks: [],
 }
 
@@ -35,7 +50,7 @@ function buildInitialForm(task) {
     description: task.description ?? '',
     dueDate: task.dueDate,
     completed: Boolean(task.completed),
-    priority: normalizePriority(task.priority),
+    difficulty: normalizeDifficulty(task.difficulty),
     subtasks: (task.subtasks ?? []).map((item) => ({
       key: String(item.id),
       id: item.id,
@@ -77,6 +92,7 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
   )
 
   const doneSubtasks = form.subtasks.filter((item) => item.isCompleted).length
+  const selectedDifficulty = getDifficulty(form.difficulty)
 
   function updateField(name, value) {
     setForm((current) => ({ ...current, [name]: value }))
@@ -133,9 +149,9 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
     if (saving) return
 
     const nextErrors = {}
-    if (!form.title.trim()) nextErrors.title = 'Введите название задания'
+    if (!form.title.trim()) nextErrors.title = 'Введите название квеста'
     if (!form.subject.trim()) nextErrors.subject = 'Укажите предмет'
-    if (!form.dueDate) nextErrors.dueDate = 'Выберите дату сдачи'
+    if (!form.dueDate) nextErrors.dueDate = 'Выберите срок сдачи'
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors)
@@ -148,7 +164,9 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
       description: form.description.trim(),
       dueDate: form.dueDate,
       completed: form.completed,
-      priority: form.priority,
+      difficulty: form.difficulty,
+      monsterHp: selectedDifficulty.hp,
+      xpReward: selectedDifficulty.xp,
       subtasks: form.subtasks
         .map((item) => ({
           id: item.id ?? null,
@@ -173,12 +191,14 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
       >
         <div className="modal-head">
           <div className="modal-icon">
-            {isEdit ? <PencilLine size={22} /> : <CalendarPlus size={22} />}
+            {isEdit ? <PencilLine size={22} /> : <ScrollText size={22} />}
           </div>
           <div className="modal-head-text">
-            <p className="modal-eyebrow">{isEdit ? 'Редактирование' : 'Новое задание'}</p>
+            <p className="modal-eyebrow">
+              {isEdit ? 'Редактирование квеста' : 'Новый квест'}
+            </p>
             <h2 id="task-modal-title">
-              {isEdit ? 'Изменить задание' : 'Что нужно сделать?'}
+              {isEdit ? 'Изменить квест' : 'Принять вызов'}
             </h2>
           </div>
           <button
@@ -194,7 +214,7 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
 
         <form className="task-form" onSubmit={handleSubmit} noValidate>
           <div className="field">
-            <label htmlFor="task-title">Название</label>
+            <label htmlFor="task-title">Название квеста</label>
             <input
               ref={titleRef}
               id="task-title"
@@ -202,7 +222,7 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
               value={form.title}
               onChange={(event) => updateField('title', event.target.value)}
               className={errors.title ? 'has-error' : ''}
-              placeholder="Например, подготовить презентацию"
+              placeholder="Например, сразить дракона истории"
               maxLength={120}
               autoComplete="off"
             />
@@ -232,7 +252,7 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
             </div>
 
             <div className="field">
-              <label htmlFor="task-date">Дата сдачи</label>
+              <label htmlFor="task-date">Срок сдачи</label>
               <input
                 id="task-date"
                 type="date"
@@ -245,43 +265,56 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
           </div>
 
           <div className="field">
-            <span className="field-label" id="priority-label">
-              Приоритет
+            <span className="field-label" id="difficulty-label">
+              Сложность монстра
             </span>
             <div
-              className="priority-choice"
+              className="difficulty-choice"
               role="radiogroup"
-              aria-labelledby="priority-label"
+              aria-labelledby="difficulty-label"
             >
-              {PRIORITY_OPTIONS.map((option) => {
-                const active = form.priority === option.value
+              {DIFFICULTIES.map((option) => {
+                const active = form.difficulty === option.value
                 return (
                   <button
                     key={option.value}
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    className={`priority-option priority-${option.tone} ${active ? 'is-active' : ''}`}
-                    onClick={() => updateField('priority', option.value)}
+                    className={`difficulty-option diff-${option.tone} ${active ? 'is-active' : ''}`}
+                    onClick={() => updateField('difficulty', option.value)}
                   >
-                    <span className="priority-dot" aria-hidden="true" />
-                    {option.value}
+                    <span className="difficulty-name">
+                      {option.value === 'boss' && <Swords size={13} />}
+                      {option.label}
+                    </span>
+                    <span className="difficulty-stats">
+                      <span>
+                        <HeartPulse size={12} />
+                        {option.hp} HP
+                      </span>
+                      <span>
+                        <Sparkles size={12} />
+                        {option.xp} XP
+                      </span>
+                    </span>
                   </button>
                 )
               })}
             </div>
+            <p className="difficulty-note">{selectedDifficulty.note}</p>
           </div>
 
           <div className="field">
             <label htmlFor="task-description">
-              Описание <span className="label-optional">необязательно</span>
+              Описание квеста <span className="label-optional">необязательно</span>
             </label>
             <textarea
               id="task-description"
               rows={3}
               value={form.description}
               onChange={(event) => updateField('description', event.target.value)}
-              placeholder="Что именно нужно сделать, какие материалы понадобятся…"
+              placeholder="Что нужно сделать, какие материалы понадобятся…"
               maxLength={600}
             />
             <span className="field-counter">{form.description.length}/600</span>
@@ -289,13 +322,16 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
 
           <div className="field subtasks-field">
             <span className="field-label">
-              Подзадачи
+              Испытания
               {form.subtasks.length > 0 && (
                 <span className="label-optional">
-                  {doneSubtasks} из {form.subtasks.length} выполнено
+                  {doneSubtasks} из {form.subtasks.length} пройдено
                 </span>
               )}
             </span>
+            <p className="field-hint">
+              Каждое пройденное испытание отнимает у монстра часть здоровья.
+            </p>
 
             {form.subtasks.length > 0 && (
               <ul className="subtask-editor">
@@ -314,8 +350,8 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
                       }
                       aria-label={
                         item.isCompleted
-                          ? `Отметить подзадачу «${item.title}» невыполненной`
-                          : `Отметить подзадачу «${item.title}» выполненной`
+                          ? `Отметить испытание «${item.title}» непройденным`
+                          : `Отметить испытание «${item.title}» пройденным`
                       }
                     >
                       {item.isCompleted && <Check size={12} strokeWidth={3} />}
@@ -327,7 +363,7 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
                       onChange={(event) =>
                         updateSubtask(item.key, { title: event.target.value })
                       }
-                      aria-label="Название подзадачи"
+                      aria-label="Название испытания"
                       maxLength={120}
                       autoComplete="off"
                     />
@@ -335,8 +371,8 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
                       type="button"
                       className="icon-btn subtask-remove"
                       onClick={() => removeSubtask(item.key)}
-                      aria-label={`Удалить подзадачу «${item.title}»`}
-                      title="Удалить подзадачу"
+                      aria-label={`Удалить испытание «${item.title}»`}
+                      title="Удалить испытание"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -351,10 +387,10 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
                 value={subtaskDraft}
                 onChange={(event) => setSubtaskDraft(event.target.value)}
                 onKeyDown={handleSubtaskDraftKeyDown}
-                placeholder="Новая подзадача — например, «найти источники»"
+                placeholder="Новое испытание — например, «найти источники»"
                 maxLength={120}
                 autoComplete="off"
-                aria-label="Новая подзадача"
+                aria-label="Новое испытание"
               />
               <button
                 type="button"
@@ -376,11 +412,11 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
             />
             <span className="switch" aria-hidden="true" />
             <span className="status-toggle-text">
-              <strong>Задание выполнено</strong>
+              <strong>Монстр уже побежден</strong>
               <small>
                 {form.completed
-                  ? 'Задание попадёт в раздел «Выполненные»'
-                  : 'Отметьте, если работа уже сдана'}
+                  ? 'Квест попадёт в зал славы, а опыт будет начислен'
+                  : 'Отметьте, если победа уже одержана'}
               </small>
             </span>
           </label>
@@ -398,8 +434,8 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
               {saving
                 ? 'Сохраняем…'
                 : isEdit
-                  ? 'Сохранить изменения'
-                  : 'Добавить задание'}
+                  ? 'Сохранить квест'
+                  : 'Принять вызов'}
             </button>
           </div>
         </form>

@@ -4,7 +4,7 @@ export function LoadingState() {
   return (
     <div className="data-state" role="status" aria-live="polite">
       <span className="data-spinner" aria-hidden="true" />
-      <h2>Загружаем задания…</h2>
+      <h2>Загружаем квесты…</h2>
       <p>Соединяемся с облачной базой Supabase.</p>
     </div>
   )
@@ -19,7 +19,7 @@ export function ErrorState({ error, onRetry }) {
       <div className="data-state-icon">
         <Icon size={26} />
       </div>
-      <h2>{needsSetup ? 'Остался один шаг' : 'Не удалось загрузить задания'}</h2>
+      <h2>{needsSetup ? 'Остался один шаг' : 'Не удалось загрузить квесты'}</h2>
       <p>{error?.message}</p>
 
       {error?.details && (

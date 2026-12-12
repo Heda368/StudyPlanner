@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import CalendarView from './components/CalendarView'
 import ConfirmDialog from './components/ConfirmDialog'
 import { ErrorState, LoadingState } from './components/DataState'
+import HeroCard from './components/HeroCard'
 import Sidebar from './components/Sidebar'
-import StatsCards from './components/StatsCards'
 import StatsView from './components/StatsView'
 import TaskList from './components/TaskList'
 import TaskModal from './components/TaskModal'
@@ -14,7 +14,7 @@ import ViewTabs from './components/ViewTabs'
 import { useTasks } from './hooks/useTasks'
 import { describeTaskError } from './services/tasksApi'
 import { isOverdue } from './utils/date'
-import { getPriorityRank } from './utils/priority'
+import { getDifficultyRank, getHeroStats } from './utils/rpg'
 
 function sortTasks(list, sort) {
   const sorted = [...list]
@@ -25,10 +25,10 @@ function sortTasks(list, sort) {
     )
   }
 
-  if (sort === 'priority') {
+  if (sort === 'difficulty') {
     return sorted.sort(
       (a, b) =>
-        getPriorityRank(a.priority) - getPriorityRank(b.priority) ||
+        getDifficultyRank(a.difficulty) - getDifficultyRank(b.difficulty) ||
         a.dueDate.localeCompare(b.dueDate) ||
         (b.createdAt ?? '').localeCompare(a.createdAt ?? ''),
     )
@@ -101,7 +101,7 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return undefined
-    const timer = setTimeout(() => setToast(null), 3200)
+    const timer = setTimeout(() => setToast(null), 3600)
     return () => clearTimeout(timer)
   }, [toast])
 
@@ -143,11 +143,13 @@ export default function App() {
     try {
       if (modal?.mode === 'edit' && modal.task) {
         await updateTask(modal.task.id, data)
-        showToast('Изменения сохранены')
+        showToast('Квест обновлён')
       } else {
         await addTask(data)
         showToast(
-          data.completed ? 'Задание добавлено в выполненные' : 'Новое задание добавлено',
+          data.completed
+            ? 'Квест сразу записан в зал славы'
+            : 'Новый вызов принят. Монстр добавлен в журнал',
         )
       }
       setModal(null)
@@ -162,12 +164,29 @@ export default function App() {
     const task = tasks.find((item) => item.id === id)
     if (!task) return
 
+    const before = getHeroStats(tasks)
+
     try {
-      await toggleTask(id)
-      showToast(
-        task.completed ? 'Задание возвращено в работу' : 'Задание отмечено как выполненное',
-        task.completed ? 'info' : 'success',
+      const updated = await toggleTask(id)
+      const nextTasks = tasks.map((item) =>
+        item.id === id ? { ...item, completed: updated.completed } : item,
       )
+      const after = getHeroStats(nextTasks)
+
+      if (updated.completed) {
+        const gained = Math.max(0, after.totalXp - before.totalXp)
+        if (after.level > before.level) {
+          showToast(
+            `Победа! +${gained} XP · Новый уровень: ${after.level}`,
+            'level',
+          )
+        } else {
+          showToast(`Монстр побеждён! +${gained} XP`)
+        }
+      } else {
+        const lost = Math.max(0, before.totalXp - after.totalXp)
+        showToast(`Монстр возвращён в бой. −${lost} XP`, 'info')
+      }
     } catch (toggleError) {
       showToast(describeTaskError(toggleError).message, 'error')
     }
@@ -180,7 +199,7 @@ export default function App() {
     try {
       await deleteTask(deleteTarget.id)
       setDeleteTarget(null)
-      showToast('Задание удалено')
+      showToast('Квест вычеркнут из журнала')
     } catch (deleteError) {
       showToast(describeTaskError(deleteError).message, 'error')
     } finally {
@@ -203,13 +222,16 @@ export default function App() {
       />
 
       <main className="main">
+        <HeroCard tasks={tasks} />
+
         <Topbar
           view={view}
           onAdd={() => setModal({ mode: 'create' })}
           disabled={loading}
         />
-        <StatsCards stats={stats} />
+
         <ViewTabs mode={mode} onChange={setMode} />
+
         {mode !== 'stats' && (
           <Toolbar
             query={query}

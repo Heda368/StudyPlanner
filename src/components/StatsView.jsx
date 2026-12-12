@@ -12,34 +12,36 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { ChartColumnBig, ChartPie, TriangleAlert } from 'lucide-react'
-import { PRIORITY_OPTIONS, normalizePriority } from '../utils/priority'
+import { ChartColumnBig, ChartPie, Flame } from 'lucide-react'
+import { DIFFICULTIES, normalizeDifficulty } from '../utils/rpg'
 
 const PIE_COLORS = {
-  completed: '#6f7d66',
-  active: '#b77c69',
+  defeated: '#d9b45b',
+  active: '#b23a48',
 }
 
 const TOOLTIP_STYLE = {
-  borderRadius: 12,
-  border: '1px solid #e2d8c9',
-  background: '#fbf9f4',
-  boxShadow: '0 12px 30px rgba(81, 74, 67, 0.14)',
-  color: '#514a43',
+  borderRadius: 10,
+  border: '1px solid rgba(217, 180, 91, 0.42)',
+  background: '#1b1519',
+  boxShadow: '0 18px 40px rgba(0, 0, 0, 0.5)',
+  color: '#efe3cd',
   fontSize: 12,
 }
+
+const AXIS_TICK = { fontSize: 11, fill: '#a9987c' }
+const GRID_STROKE = 'rgba(217, 180, 91, 0.14)'
+const AXIS_LINE = 'rgba(217, 180, 91, 0.28)'
 
 function truncateSubject(value) {
   return value.length > 14 ? `${value.slice(0, 13)}…` : value
 }
 
 export default function StatsView({ tasks, stats }) {
-  const priorityCounts = useMemo(() => {
-    const counts = Object.fromEntries(
-      PRIORITY_OPTIONS.map((option) => [option.value, 0]),
-    )
+  const difficultyCounts = useMemo(() => {
+    const counts = Object.fromEntries(DIFFICULTIES.map((option) => [option.value, 0]))
     tasks.forEach((task) => {
-      counts[normalizePriority(task.priority)] += 1
+      counts[normalizeDifficulty(task.difficulty)] += 1
     })
     return counts
   }, [tasks])
@@ -49,15 +51,15 @@ export default function StatsView({ tasks, stats }) {
 
     tasks.forEach((task) => {
       const subject = task.subject?.trim() || 'Без предмета'
-      const entry = map.get(subject) ?? { subject, active: 0, completed: 0 }
-      if (task.completed) entry.completed += 1
+      const entry = map.get(subject) ?? { subject, active: 0, defeated: 0 }
+      if (task.completed) entry.defeated += 1
       else entry.active += 1
       map.set(subject, entry)
     })
 
     const list = [...map.values()].sort(
       (a, b) =>
-        b.active + b.completed - (a.active + a.completed) ||
+        b.active + b.defeated - (a.active + a.defeated) ||
         a.subject.localeCompare(b.subject, 'ru'),
     )
 
@@ -68,14 +70,14 @@ export default function StatsView({ tasks, stats }) {
     head.push({
       subject: 'Другие',
       active: rest.reduce((sum, item) => sum + item.active, 0),
-      completed: rest.reduce((sum, item) => sum + item.completed, 0),
+      defeated: rest.reduce((sum, item) => sum + item.defeated, 0),
     })
     return head
   }, [tasks])
 
   const pieData = [
-    { name: 'Выполнено', value: stats.completed, color: PIE_COLORS.completed },
-    { name: 'В процессе', value: stats.active, color: PIE_COLORS.active },
+    { name: 'Побеждены', value: stats.completed, color: PIE_COLORS.defeated },
+    { name: 'В бою', value: stats.active, color: PIE_COLORS.active },
   ].filter((item) => item.value > 0)
 
   if (tasks.length === 0) {
@@ -83,30 +85,30 @@ export default function StatsView({ tasks, stats }) {
       <section className="stats-view">
         <div className="chart-empty">
           <ChartPie size={28} />
-          <h2>Пока нет данных для статистики</h2>
-          <p>Добавьте первое задание — и здесь появятся графики прогресса.</p>
+          <h2>Летопись пока пуста</h2>
+          <p>Примите первый вызов — и здесь появятся трофеи, опыт и графики.</p>
         </div>
       </section>
     )
   }
 
   return (
-    <section className="stats-view" aria-label="Статистика по заданиям">
-      <div className="priority-summary">
-        {PRIORITY_OPTIONS.map((option) => (
+    <section className="stats-view" aria-label="Статистика квестов">
+      <div className="difficulty-summary">
+        {DIFFICULTIES.map((option) => (
           <div
             key={option.value}
-            className={`priority-summary-item priority-${option.tone}`}
+            className={`difficulty-summary-item diff-${option.tone}`}
           >
-            <span className="priority-dot" aria-hidden="true" />
-            <strong>{priorityCounts[option.value]}</strong>
-            <span>{option.value} приоритет</span>
+            <span className="difficulty-glyph" aria-hidden="true" />
+            <strong>{difficultyCounts[option.value]}</strong>
+            <span>{option.label.toLowerCase()} монстров</span>
           </div>
         ))}
-        <div className="priority-summary-item priority-overdue">
-          <TriangleAlert size={15} />
+        <div className="difficulty-summary-item is-doomed">
+          <Flame size={15} />
           <strong>{stats.overdue}</strong>
-          <span>просрочено</span>
+          <span>атакуют героя</span>
         </div>
       </div>
 
@@ -117,15 +119,15 @@ export default function StatsView({ tasks, stats }) {
               <ChartPie size={17} />
             </span>
             <div>
-              <h2>Выполнено и в процессе</h2>
-              <p>Общий прогресс по всем заданиям</p>
+              <h2>Победы и открытые бои</h2>
+              <p>Общий прогресс по всем квестам</p>
             </div>
           </div>
 
           <div
             className="chart-body pie-body"
             role="img"
-            aria-label={`Выполнено ${stats.completed} заданий, в процессе ${stats.active}`}
+            aria-label={`Побеждено ${stats.completed} монстров, в бою ${stats.active}`}
           >
             <ResponsiveContainer width="100%" height={260}>
               <PieChart>
@@ -148,14 +150,14 @@ export default function StatsView({ tasks, stats }) {
                   height={30}
                   iconType="circle"
                   iconSize={9}
-                  wrapperStyle={{ fontSize: 12, color: '#6b6259' }}
+                  wrapperStyle={{ fontSize: 12, color: '#b9a684' }}
                 />
               </PieChart>
             </ResponsiveContainer>
 
             <div className="pie-center" aria-hidden="true">
               <strong>{stats.total}</strong>
-              <span>заданий</span>
+              <span>квестов</span>
             </div>
           </div>
         </article>
@@ -166,40 +168,40 @@ export default function StatsView({ tasks, stats }) {
               <ChartColumnBig size={17} />
             </span>
             <div>
-              <h2>Задания по предметам</h2>
-              <p>Сколько задач в работе и выполнено</p>
+              <h2>Монстры по предметам</h2>
+              <p>Сколько квестов в бою и побеждено</p>
             </div>
           </div>
 
           <div
             className="chart-body"
             role="img"
-            aria-label="Столбчатая диаграмма количества заданий по предметам"
+            aria-label="Столбчатая диаграмма количества квестов по предметам"
           >
             <ResponsiveContainer width="100%" height={290}>
               <BarChart data={bySubject} margin={{ top: 8, right: 8, left: -18, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2d8c9" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GRID_STROKE} />
                 <XAxis
                   dataKey="subject"
                   interval={0}
                   tickFormatter={truncateSubject}
-                  tick={{ fontSize: 11, fill: '#756b5f' }}
+                  tick={AXIS_TICK}
                   tickLine={false}
-                  axisLine={{ stroke: '#d5c8b5' }}
+                  axisLine={{ stroke: AXIS_LINE }}
                   height={54}
                   angle={-18}
                   textAnchor="end"
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 11, fill: '#756b5f' }}
+                  tick={AXIS_TICK}
                   tickLine={false}
                   axisLine={false}
                   width={36}
                 />
                 <Tooltip
                   contentStyle={TOOLTIP_STYLE}
-                  cursor={{ fill: 'rgba(130, 144, 120, 0.08)' }}
+                  cursor={{ fill: 'rgba(217, 180, 91, 0.08)' }}
                 />
                 <Legend
                   verticalAlign="top"
@@ -207,20 +209,20 @@ export default function StatsView({ tasks, stats }) {
                   height={28}
                   iconType="circle"
                   iconSize={9}
-                  wrapperStyle={{ fontSize: 12, color: '#6b6259' }}
+                  wrapperStyle={{ fontSize: 12, color: '#b9a684' }}
                 />
                 <Bar
                   dataKey="active"
-                  name="В работе"
+                  name="В бою"
                   stackId="tasks"
-                  fill="#b77c69"
+                  fill="#b23a48"
                   maxBarSize={44}
                 />
                 <Bar
-                  dataKey="completed"
-                  name="Выполнено"
+                  dataKey="defeated"
+                  name="Побеждены"
                   stackId="tasks"
-                  fill="#829078"
+                  fill="#d9b45b"
                   radius={[5, 5, 0, 0]}
                   maxBarSize={44}
                 />

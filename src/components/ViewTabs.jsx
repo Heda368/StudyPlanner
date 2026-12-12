@@ -1,8 +1,8 @@
-import { CalendarDays, ChartPie, List } from 'lucide-react'
+import { CalendarDays, ChartPie, ScrollText } from 'lucide-react'
 import { MODES } from '../constants'
 
 const MODE_ICONS = {
-  list: List,
+  list: ScrollText,
   calendar: CalendarDays,
   stats: ChartPie,
 }

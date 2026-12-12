@@ -1,10 +1,16 @@
-import { AlertCircle, CheckCircle2, Info } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Info, Trophy } from 'lucide-react'
 
 export default function Toast({ toast }) {
   if (!toast) return null
 
   const Icon =
-    toast.tone === 'error' ? AlertCircle : toast.tone === 'info' ? Info : CheckCircle2
+    toast.tone === 'error'
+      ? AlertCircle
+      : toast.tone === 'info'
+        ? Info
+        : toast.tone === 'level'
+          ? Trophy
+          : CheckCircle2
 
   return (
     <div className={`toast toast-${toast.tone ?? 'success'}`} role="status" aria-live="polite">

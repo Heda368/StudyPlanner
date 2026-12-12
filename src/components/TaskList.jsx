@@ -1,11 +1,11 @@
-import { CalendarClock, CheckCircle2 } from 'lucide-react'
+import { Skull, Swords } from 'lucide-react'
 import { VIEWS } from '../constants'
 import { getUpcomingGroupKey } from '../utils/date'
 import TaskCard from './TaskCard'
 import EmptyState, { FirstTaskEmpty, SearchEmpty } from './EmptyState'
 
 const UPCOMING_GROUPS = [
-  { key: 'overdue', label: 'Просроченные' },
+  { key: 'overdue', label: 'Монстры атакуют' },
   { key: 'today', label: 'Сегодня' },
   { key: 'tomorrow', label: 'Завтра' },
   { key: 'week', label: 'На этой неделе' },
@@ -14,15 +14,15 @@ const UPCOMING_GROUPS = [
 
 function buildGroups(tasks, view) {
   if (view === 'completed') {
-    return [{ key: 'done', label: 'Выполненные задания', tasks }]
+    return [{ key: 'done', label: 'Побежденные монстры', tasks }]
   }
 
   if (view === 'all') {
     const active = tasks.filter((task) => !task.completed)
     const completed = tasks.filter((task) => task.completed)
     return [
-      { key: 'active', label: 'В работе', tasks: active },
-      { key: 'done', label: 'Выполненные', tasks: completed },
+      { key: 'active', label: 'В бою', tasks: active },
+      { key: 'done', label: 'Побеждены', tasks: completed },
     ].filter((group) => group.tasks.length > 0)
   }
 
@@ -67,10 +67,10 @@ export default function TaskList({
     const config = VIEWS[view]
     return (
       <EmptyState
-        icon={view === 'completed' ? CheckCircle2 : CalendarClock}
+        icon={view === 'completed' ? Skull : Swords}
         title={config.emptyTitle}
         text={config.emptyText}
-        actionLabel={view === 'completed' ? null : 'Добавить задание'}
+        actionLabel={view === 'completed' ? null : 'Принять вызов'}
         onAction={onAdd}
       />
     )
@@ -79,7 +79,7 @@ export default function TaskList({
   const groups = buildGroups(tasks, view)
 
   return (
-    <section className="task-list" aria-label="Список заданий">
+    <section className="task-list" aria-label="Журнал квестов">
       {groups.map((group) => (
         <div className="task-group" key={group.key}>
           <div className="group-head">
