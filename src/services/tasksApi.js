@@ -1,17 +1,25 @@
 import { STORAGE_KEY } from '../constants'
 import { supabase } from '../supabaseClient'
+import { normalizePriority } from '../utils/priority'
 
 /*
- * Слой работы с таблицей public.tasks.
+ * Слой работы с таблицами public.tasks и public.subtasks.
  *
- * В базе используются поля:
- *   id, title, subject, description, due_date, status, created_at
+ * В базе:
+ *   tasks:    id, title, subject, description, due_date, status, created_at, priority
+ *   subtasks: id, task_id, title, is_completed
  *
- * В интерфейсе приложения задание остаётся в привычном виде:
- *   { id, title, subject, description, dueDate, completed, createdAt }
+ * В интерфейсе задание выглядит так:
+ *   {
+ *     id, title, subject, description, dueDate, completed, createdAt,
+ *     priority, subtasks: [{ id, title, isCompleted }]
+ *   }
  */
 
-const TASK_COLUMNS = 'id, title, subject, description, due_date, status, created_at'
+const TASK_COLUMNS =
+  'id, title, subject, description, due_date, status, created_at, priority, ' +
+  'subtasks(id, title, is_completed)'
+
 const LEGACY_MIGRATION_KEY = 'study-planner.supabase-migrated.v1'
 
 const COMPLETED_STATUS = 'completed'
@@ -20,6 +28,18 @@ const ACTIVE_STATUS = 'pending'
 function normalizeDueDate(value) {
   if (typeof value !== 'string') return ''
   return value.slice(0, 10)
+}
+
+function mapSubtaskRow(row) {
+  return {
+    id: String(row.id),
+    title: row.title ?? '',
+    isCompleted: Boolean(row.is_completed),
+  }
+}
+
+function sortSubtasks(list) {
+  return [...list].sort((a, b) => Number(a.id) - Number(b.id))
 }
 
 export function mapRowToTask(row) {
@@ -32,10 +52,12 @@ export function mapRowToTask(row) {
     description: row.description ?? '',
     dueDate: normalizeDueDate(row.due_date),
     completed,
+    priority: normalizePriority(row.priority),
     createdAt: row.created_at ?? null,
     // Отдельного completed_at в таблице нет, поэтому для сортировки
     // выполненных используем время создания записи.
     completedAt: completed ? row.created_at ?? null : null,
+    subtasks: sortSubtasks((row.subtasks ?? []).map(mapSubtaskRow)),
   }
 }
 
@@ -46,6 +68,7 @@ function mapTaskToRow(task) {
     description: task.description ?? '',
     due_date: task.dueDate,
     status: task.completed ? COMPLETED_STATUS : ACTIVE_STATUS,
+    priority: normalizePriority(task.priority),
   }
 }
 
@@ -59,27 +82,122 @@ export async function fetchTasks() {
   return (data ?? []).map(mapRowToTask)
 }
 
-export async function createTask(task) {
+async function fetchTaskById(id) {
   const { data, error } = await supabase
     .from('tasks')
-    .insert(mapTaskToRow(task))
     .select(TASK_COLUMNS)
+    .eq('id', id)
     .single()
 
   if (error) throw error
   return mapRowToTask(data)
 }
 
-export async function saveTask(id, task) {
+async function insertSubtasks(taskId, subtasks) {
+  const rows = (subtasks ?? [])
+    .filter((item) => item.title?.trim())
+    .map((item) => ({
+      task_id: taskId,
+      title: item.title.trim(),
+      is_completed: Boolean(item.isCompleted),
+    }))
+
+  if (rows.length === 0) return
+
+  const { error } = await supabase.from('subtasks').insert(rows)
+  if (error) throw error
+}
+
+/**
+ * Сохраняет подзадачи задания: удаляет исчезнувшие, обновляет изменённые,
+ * добавляет новые. Благодаря этому id существующих подзадач не меняются.
+ */
+async function syncSubtasks(taskId, nextSubtasks, previousSubtasks) {
+  const next = nextSubtasks ?? []
+  const previous = previousSubtasks ?? []
+
+  const previousById = new Map(previous.map((item) => [String(item.id), item]))
+  const keptIds = new Set(
+    next.filter((item) => item.id).map((item) => String(item.id)),
+  )
+
+  const removedIds = previous
+    .filter((item) => !keptIds.has(String(item.id)))
+    .map((item) => item.id)
+
+  if (removedIds.length > 0) {
+    const { error } = await supabase.from('subtasks').delete().in('id', removedIds)
+    if (error) throw error
+  }
+
+  const updates = []
+  const inserts = []
+
+  next.forEach((item) => {
+    const title = item.title?.trim()
+    if (!title) return
+
+    if (!item.id) {
+      inserts.push({
+        task_id: taskId,
+        title,
+        is_completed: Boolean(item.isCompleted),
+      })
+      return
+    }
+
+    const previousItem = previousById.get(String(item.id))
+    const changed =
+      !previousItem ||
+      previousItem.title !== title ||
+      previousItem.isCompleted !== Boolean(item.isCompleted)
+
+    if (changed) {
+      updates.push({
+        id: item.id,
+        task_id: taskId,
+        title,
+        is_completed: Boolean(item.isCompleted),
+      })
+    }
+  })
+
+  if (updates.length > 0) {
+    const { error } = await supabase
+      .from('subtasks')
+      .upsert(updates, { onConflict: 'id' })
+    if (error) throw error
+  }
+
+  if (inserts.length > 0) {
+    const { error } = await supabase.from('subtasks').insert(inserts)
+    if (error) throw error
+  }
+}
+
+export async function createTask(task) {
   const { data, error } = await supabase
     .from('tasks')
-    .update(mapTaskToRow(task))
-    .eq('id', id)
-    .select(TASK_COLUMNS)
+    .insert(mapTaskToRow(task))
+    .select('id')
     .single()
 
   if (error) throw error
-  return mapRowToTask(data)
+
+  await insertSubtasks(data.id, task.subtasks)
+  return fetchTaskById(data.id)
+}
+
+export async function saveTask(id, task, previousSubtasks) {
+  const { error } = await supabase
+    .from('tasks')
+    .update(mapTaskToRow(task))
+    .eq('id', id)
+
+  if (error) throw error
+
+  await syncSubtasks(id, task.subtasks, previousSubtasks)
+  return fetchTaskById(id)
 }
 
 export async function saveTaskStatus(id, completed) {
@@ -95,6 +213,7 @@ export async function saveTaskStatus(id, completed) {
 }
 
 export async function removeTask(id) {
+  // Подзадачи удалятся автоматически благодаря on delete cascade.
   const { error } = await supabase.from('tasks').delete().eq('id', id)
   if (error) throw error
 }
@@ -147,6 +266,7 @@ export async function migrateLegacyTasks(legacyTasks) {
     description: task.description ?? '',
     due_date: task.dueDate,
     status: task.completed ? COMPLETED_STATUS : ACTIVE_STATUS,
+    priority: normalizePriority(task.priority),
     created_at: task.createdAt || new Date().toISOString(),
   }))
 

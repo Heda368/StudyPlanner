@@ -1,33 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
+import CalendarView from './components/CalendarView'
 import ConfirmDialog from './components/ConfirmDialog'
 import { ErrorState, LoadingState } from './components/DataState'
 import Sidebar from './components/Sidebar'
 import StatsCards from './components/StatsCards'
+import StatsView from './components/StatsView'
 import TaskList from './components/TaskList'
 import TaskModal from './components/TaskModal'
 import Toast from './components/Toast'
 import Toolbar from './components/Toolbar'
 import Topbar from './components/Topbar'
+import ViewTabs from './components/ViewTabs'
 import { useTasks } from './hooks/useTasks'
 import { describeTaskError } from './services/tasksApi'
 import { isOverdue } from './utils/date'
+import { getPriorityRank } from './utils/priority'
 
-function sortTasks(list, sort, view) {
+function sortTasks(list, sort) {
   const sorted = [...list]
-
-  if (view === 'completed') {
-    return sorted.sort((a, b) =>
-      (b.completedAt ?? '').localeCompare(a.completedAt ?? ''),
-    )
-  }
-
-  if (sort === 'due-desc') {
-    return sorted.sort(
-      (a, b) =>
-        b.dueDate.localeCompare(a.dueDate) ||
-        (a.createdAt ?? '').localeCompare(b.createdAt ?? ''),
-    )
-  }
 
   if (sort === 'created-desc') {
     return sorted.sort((a, b) =>
@@ -35,10 +25,19 @@ function sortTasks(list, sort, view) {
     )
   }
 
+  if (sort === 'priority') {
+    return sorted.sort(
+      (a, b) =>
+        getPriorityRank(a.priority) - getPriorityRank(b.priority) ||
+        a.dueDate.localeCompare(b.dueDate) ||
+        (b.createdAt ?? '').localeCompare(a.createdAt ?? ''),
+    )
+  }
+
   return sorted.sort(
     (a, b) =>
       a.dueDate.localeCompare(b.dueDate) ||
-      (a.createdAt ?? '').localeCompare(b.createdAt ?? ''),
+      (b.createdAt ?? '').localeCompare(a.createdAt ?? ''),
   )
 }
 
@@ -55,6 +54,7 @@ export default function App() {
   } = useTasks()
 
   const [view, setView] = useState('upcoming')
+  const [mode, setMode] = useState('list')
   const [query, setQuery] = useState('')
   const [subject, setSubject] = useState('all')
   const [sort, setSort] = useState('due-asc')
@@ -127,7 +127,7 @@ export default function App() {
       )
     }
 
-    return sortTasks(list, sort, view)
+    return sortTasks(list, sort)
   }, [tasks, view, subject, query, sort])
 
   const hasFilters = query.trim() !== '' || subject !== 'all'
@@ -209,20 +209,33 @@ export default function App() {
           disabled={loading}
         />
         <StatsCards stats={stats} />
-        <Toolbar
-          query={query}
-          onQueryChange={setQuery}
-          subject={subject}
-          onSubjectChange={setSubject}
-          subjects={subjects}
-          sort={sort}
-          onSortChange={setSort}
-        />
+        <ViewTabs mode={mode} onChange={setMode} />
+        {mode !== 'stats' && (
+          <Toolbar
+            query={query}
+            onQueryChange={setQuery}
+            subject={subject}
+            onSubjectChange={setSubject}
+            subjects={subjects}
+            sort={sort}
+            onSortChange={setSort}
+            showSort={mode === 'list'}
+          />
+        )}
 
         {loading ? (
           <LoadingState />
         ) : error ? (
           <ErrorState error={error} onRetry={reload} />
+        ) : mode === 'calendar' ? (
+          <CalendarView
+            tasks={filteredTasks}
+            onToggle={handleToggle}
+            onEdit={(task) => setModal({ mode: 'edit', task })}
+            onDelete={setDeleteTarget}
+          />
+        ) : mode === 'stats' ? (
+          <StatsView tasks={tasks} stats={stats} />
         ) : (
           <TaskList
             tasks={filteredTasks}

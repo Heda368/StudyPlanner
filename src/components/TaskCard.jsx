@@ -1,11 +1,19 @@
-import { BookOpen, CalendarDays, Check, Pencil, Trash2 } from 'lucide-react'
+import { BookOpen, CalendarDays, Check, ListChecks, Pencil, Trash2 } from 'lucide-react'
 import { formatDueDate, getDueStatus, isOverdue } from '../utils/date'
+import { getPriorityTone, normalizePriority } from '../utils/priority'
 import { getSubjectTone } from '../utils/subject'
 
 export default function TaskCard({ task, onToggle, onEdit, onDelete }) {
   const overdue = isOverdue(task)
   const dueStatus = getDueStatus(task.dueDate, task.completed)
   const tone = getSubjectTone(task.subject)
+  const priority = normalizePriority(task.priority)
+  const priorityTone = getPriorityTone(priority)
+
+  const subtasks = task.subtasks ?? []
+  const doneSubtasks = subtasks.filter((item) => item.isCompleted).length
+  const subtaskPercent =
+    subtasks.length > 0 ? Math.round((doneSubtasks / subtasks.length) * 100) : 0
 
   return (
     <article
@@ -41,10 +49,42 @@ export default function TaskCard({ task, onToggle, onEdit, onDelete }) {
             {formatDueDate(task.dueDate)}
           </span>
 
+          <span
+            className={`priority-pill priority-${priorityTone}`}
+            title={`Приоритет: ${priority}`}
+          >
+            <span className="priority-dot" aria-hidden="true" />
+            {priority}
+          </span>
+
           {dueStatus && (
             <span className={`status-pill status-${dueStatus.tone}`}>{dueStatus.label}</span>
           )}
         </div>
+
+        {subtasks.length > 0 && (
+          <div
+            className={`subtask-progress ${doneSubtasks === subtasks.length ? 'is-done' : ''}`}
+          >
+            <div className="subtask-progress-head">
+              <ListChecks size={13} />
+              <span>
+                {doneSubtasks} из {subtasks.length} выполнено
+              </span>
+              <span className="subtask-progress-pct">{subtaskPercent}%</span>
+            </div>
+            <div
+              className="subtask-bar"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={subtaskPercent}
+              aria-label={`Подзадачи: ${doneSubtasks} из ${subtasks.length} выполнено`}
+            >
+              <span style={{ width: `${subtaskPercent}%` }} />
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="task-actions">

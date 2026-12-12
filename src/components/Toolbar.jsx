@@ -9,6 +9,7 @@ export default function Toolbar({
   subjects,
   sort,
   onSortChange,
+  showSort = true,
 }) {
   return (
     <div className="toolbar">
@@ -50,20 +51,22 @@ export default function Toolbar({
           </select>
         </div>
 
-        <div className="select-field">
-          <ArrowUpDown size={16} className="select-icon" />
-          <select
-            value={sort}
-            onChange={(event) => onSortChange(event.target.value)}
-            aria-label="Сортировка заданий"
-          >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        {showSort && (
+          <div className="select-field">
+            <ArrowUpDown size={16} className="select-icon" />
+            <select
+              value={sort}
+              onChange={(event) => onSortChange(event.target.value)}
+              aria-label="Сортировка заданий"
+            >
+              {SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarPlus, PencilLine, X } from 'lucide-react'
+import { CalendarPlus, Check, PencilLine, Plus, Trash2, X } from 'lucide-react'
+import { DEFAULT_PRIORITY, PRIORITY_OPTIONS, normalizePriority } from '../utils/priority'
 
 const SUBJECT_SUGGESTIONS = [
   'Математика',
@@ -21,23 +22,36 @@ const EMPTY_FORM = {
   description: '',
   dueDate: '',
   completed: false,
+  priority: DEFAULT_PRIORITY,
+  subtasks: [],
+}
+
+function buildInitialForm(task) {
+  if (!task) return { ...EMPTY_FORM, subtasks: [] }
+
+  return {
+    title: task.title,
+    subject: task.subject,
+    description: task.description ?? '',
+    dueDate: task.dueDate,
+    completed: Boolean(task.completed),
+    priority: normalizePriority(task.priority),
+    subtasks: (task.subtasks ?? []).map((item) => ({
+      key: String(item.id),
+      id: item.id,
+      title: item.title,
+      isCompleted: Boolean(item.isCompleted),
+    })),
+  }
 }
 
 export default function TaskModal({ task, subjects, saving = false, onClose, onSave }) {
   const isEdit = Boolean(task)
-  const [form, setForm] = useState(() =>
-    task
-      ? {
-          title: task.title,
-          subject: task.subject,
-          description: task.description ?? '',
-          dueDate: task.dueDate,
-          completed: Boolean(task.completed),
-        }
-      : EMPTY_FORM,
-  )
+  const [form, setForm] = useState(() => buildInitialForm(task))
+  const [subtaskDraft, setSubtaskDraft] = useState('')
   const [errors, setErrors] = useState({})
   const titleRef = useRef(null)
+  const newSubtaskId = useRef(0)
 
   useEffect(() => {
     titleRef.current?.focus()
@@ -62,10 +76,55 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
     a.localeCompare(b, 'ru'),
   )
 
+  const doneSubtasks = form.subtasks.filter((item) => item.isCompleted).length
+
   function updateField(name, value) {
     setForm((current) => ({ ...current, [name]: value }))
     if (errors[name]) {
       setErrors((current) => ({ ...current, [name]: undefined }))
+    }
+  }
+
+  function updateSubtask(key, changes) {
+    setForm((current) => ({
+      ...current,
+      subtasks: current.subtasks.map((item) =>
+        item.key === key ? { ...item, ...changes } : item,
+      ),
+    }))
+  }
+
+  function removeSubtask(key) {
+    setForm((current) => ({
+      ...current,
+      subtasks: current.subtasks.filter((item) => item.key !== key),
+    }))
+  }
+
+  function addSubtask() {
+    const title = subtaskDraft.trim()
+    if (!title) return
+
+    newSubtaskId.current += 1
+    setForm((current) => ({
+      ...current,
+      subtasks: [
+        ...current.subtasks,
+        {
+          key: `new-${newSubtaskId.current}`,
+          id: null,
+          title,
+          isCompleted: false,
+        },
+      ],
+    }))
+    setSubtaskDraft('')
+  }
+
+  function handleSubtaskDraftKeyDown(event) {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      addSubtask()
     }
   }
 
@@ -89,6 +148,14 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
       description: form.description.trim(),
       dueDate: form.dueDate,
       completed: form.completed,
+      priority: form.priority,
+      subtasks: form.subtasks
+        .map((item) => ({
+          id: item.id ?? null,
+          title: item.title.trim(),
+          isCompleted: Boolean(item.isCompleted),
+        }))
+        .filter((item) => item.title),
     })
   }
 
@@ -178,18 +245,127 @@ export default function TaskModal({ task, subjects, saving = false, onClose, onS
           </div>
 
           <div className="field">
+            <span className="field-label" id="priority-label">
+              Приоритет
+            </span>
+            <div
+              className="priority-choice"
+              role="radiogroup"
+              aria-labelledby="priority-label"
+            >
+              {PRIORITY_OPTIONS.map((option) => {
+                const active = form.priority === option.value
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={`priority-option priority-${option.tone} ${active ? 'is-active' : ''}`}
+                    onClick={() => updateField('priority', option.value)}
+                  >
+                    <span className="priority-dot" aria-hidden="true" />
+                    {option.value}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="field">
             <label htmlFor="task-description">
               Описание <span className="label-optional">необязательно</span>
             </label>
             <textarea
               id="task-description"
-              rows={4}
+              rows={3}
               value={form.description}
               onChange={(event) => updateField('description', event.target.value)}
               placeholder="Что именно нужно сделать, какие материалы понадобятся…"
               maxLength={600}
             />
             <span className="field-counter">{form.description.length}/600</span>
+          </div>
+
+          <div className="field subtasks-field">
+            <span className="field-label">
+              Подзадачи
+              {form.subtasks.length > 0 && (
+                <span className="label-optional">
+                  {doneSubtasks} из {form.subtasks.length} выполнено
+                </span>
+              )}
+            </span>
+
+            {form.subtasks.length > 0 && (
+              <ul className="subtask-editor">
+                {form.subtasks.map((item) => (
+                  <li
+                    key={item.key}
+                    className={`subtask-editor-row ${item.isCompleted ? 'is-done' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={item.isCompleted}
+                      className="subtask-check"
+                      onClick={() =>
+                        updateSubtask(item.key, { isCompleted: !item.isCompleted })
+                      }
+                      aria-label={
+                        item.isCompleted
+                          ? `Отметить подзадачу «${item.title}» невыполненной`
+                          : `Отметить подзадачу «${item.title}» выполненной`
+                      }
+                    >
+                      {item.isCompleted && <Check size={12} strokeWidth={3} />}
+                    </button>
+                    <input
+                      type="text"
+                      className="subtask-input"
+                      value={item.title}
+                      onChange={(event) =>
+                        updateSubtask(item.key, { title: event.target.value })
+                      }
+                      aria-label="Название подзадачи"
+                      maxLength={120}
+                      autoComplete="off"
+                    />
+                    <button
+                      type="button"
+                      className="icon-btn subtask-remove"
+                      onClick={() => removeSubtask(item.key)}
+                      aria-label={`Удалить подзадачу «${item.title}»`}
+                      title="Удалить подзадачу"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="subtask-add">
+              <input
+                type="text"
+                value={subtaskDraft}
+                onChange={(event) => setSubtaskDraft(event.target.value)}
+                onKeyDown={handleSubtaskDraftKeyDown}
+                placeholder="Новая подзадача — например, «найти источники»"
+                maxLength={120}
+                autoComplete="off"
+                aria-label="Новая подзадача"
+              />
+              <button
+                type="button"
+                className="btn btn-secondary subtask-add-btn"
+                onClick={addSubtask}
+                disabled={!subtaskDraft.trim()}
+              >
+                <Plus size={16} />
+                Добавить
+              </button>
+            </div>
           </div>
 
           <label className="status-toggle">

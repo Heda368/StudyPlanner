@@ -1413,6 +1413,746 @@ h1 {
   padding-top: 4px;
 }
 
+/* ---------- Приоритет задания ---------- */
+
+.priority-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.priority-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.priority-high {
+  background: #f4e0d8;
+  color: #96523d;
+}
+
+.priority-medium {
+  background: #f2e8d3;
+  color: #7e6428;
+}
+
+.priority-low {
+  background: #e7ebe1;
+  color: #55654b;
+}
+
+.priority-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.priority-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 41px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: var(--surface-raised);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #6d6357;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease,
+    color 0.18s ease;
+}
+
+.priority-option:hover {
+  border-color: #c8b9a5;
+}
+
+.priority-option.is-active {
+  border-color: currentColor;
+  box-shadow: 0 0 0 2px rgba(130, 144, 120, 0.14);
+}
+
+.priority-option.priority-high.is-active {
+  background: #f4e0d8;
+  color: #96523d;
+  box-shadow: 0 0 0 2px rgba(150, 82, 61, 0.14);
+}
+
+.priority-option.priority-medium.is-active {
+  background: #f2e8d3;
+  color: #7e6428;
+  box-shadow: 0 0 0 2px rgba(126, 100, 40, 0.14);
+}
+
+.priority-option.priority-low.is-active {
+  background: #e7ebe1;
+  color: #55654b;
+  box-shadow: 0 0 0 2px rgba(85, 101, 75, 0.14);
+}
+
+/* ---------- Подзадачи в карточке ---------- */
+
+.subtask-progress {
+  margin-top: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(242, 236, 226, 0.6);
+}
+
+.subtask-progress.is-done {
+  border-color: #cdd6c3;
+  background: rgba(231, 235, 225, 0.7);
+}
+
+.subtask-progress-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6d6357;
+}
+
+.subtask-progress.is-done .subtask-progress-head {
+  color: var(--green);
+}
+
+.subtask-progress-head svg {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.subtask-progress-pct {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #8a7f70;
+  font-variant-numeric: tabular-nums;
+}
+
+.subtask-bar {
+  height: 5px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e3dacb;
+}
+
+.subtask-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--terracotta);
+  transition: width 0.3s ease;
+}
+
+.subtask-progress.is-done .subtask-bar span {
+  background: var(--primary-strong);
+}
+
+/* ---------- Редактор подзадач в модальном окне ---------- */
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.subtask-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+  list-style: none;
+}
+
+.subtask-editor-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.subtask-editor-row:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+
+.subtask-editor-row.is-done {
+  background: var(--surface-soft);
+}
+
+.subtask-check {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid #c9bda9;
+  border-radius: 50%;
+  background: #fdfbf7;
+  color: #ffffff;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.subtask-check[aria-checked='true'] {
+  border-color: var(--primary-strong);
+  background: var(--primary-strong);
+}
+
+.subtask-input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.subtask-input:focus {
+  outline: none;
+}
+
+.subtask-editor-row.is-done .subtask-input {
+  color: #8a7f70;
+  text-decoration: line-through;
+  text-decoration-color: #b3a795;
+}
+
+.subtask-remove {
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+}
+
+.subtask-add {
+  display: flex;
+  gap: 7px;
+  margin-top: 3px;
+}
+
+.subtask-add input {
+  flex: 1;
+  min-width: 0;
+  height: 41px;
+  padding: 0 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 11px;
+  background: rgba(251, 249, 244, 0.7);
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.subtask-add input::placeholder {
+  color: #8a7f70;
+}
+
+.subtask-add input:focus {
+  outline: none;
+  border-style: solid;
+  border-color: var(--primary);
+  background: #fdfbf7;
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+
+.subtask-add-btn {
+  flex-shrink: 0;
+  height: 41px;
+  padding: 0 13px;
+  font-size: 12.5px;
+}
+
+/* ---------- Переключатель режимов ---------- */
+
+.view-tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 22px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(242, 236, 226, 0.75);
+  box-shadow: var(--shadow-xs);
+}
+
+.view-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #756b5f;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.view-tab:hover {
+  color: var(--text);
+  background: rgba(251, 249, 244, 0.7);
+}
+
+.view-tab.is-active {
+  background: var(--surface-raised);
+  color: var(--primary-strong);
+  box-shadow: 0 2px 7px rgba(81, 74, 67, 0.12);
+}
+
+/* ---------- Календарь ---------- */
+
+.calendar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 24px;
+}
+
+.calendar-card,
+.day-panel {
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(251, 249, 244, 0.96), rgba(245, 240, 231, 0.92));
+  box-shadow: var(--shadow-sm);
+}
+
+.calendar-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.calendar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.calendar-legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.calendar-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.calendar-dot.is-active {
+  background: var(--terracotta);
+}
+
+.calendar-dot.is-done {
+  background: var(--primary-strong);
+}
+
+/* Обёртка над стилями react-calendar */
+.study-calendar {
+  width: 100%;
+  border: 0 !important;
+  background: transparent;
+  font-family: inherit;
+}
+
+.study-calendar .react-calendar__navigation {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 10px;
+  height: auto;
+}
+
+.study-calendar .react-calendar__navigation button {
+  min-width: 36px;
+  height: 36px;
+  margin: 0;
+  border-radius: 9px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.study-calendar .react-calendar__navigation button:enabled:hover,
+.study-calendar .react-calendar__navigation button:enabled:focus {
+  background: var(--surface-soft);
+  color: var(--primary-strong);
+}
+
+.study-calendar .react-calendar__navigation__label {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.study-calendar .react-calendar__month-view__weekdays {
+  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #8a7f70;
+  text-transform: uppercase;
+}
+
+.study-calendar .react-calendar__month-view__weekdays__weekday {
+  padding: 6px 0;
+}
+
+.study-calendar .react-calendar__month-view__weekdays abbr {
+  text-decoration: none;
+}
+
+.study-calendar .react-calendar__month-view__days__day--weekend {
+  color: var(--terracotta-ink);
+}
+
+.study-calendar .react-calendar__month-view__days__day--neighboringMonth {
+  color: #b6aa99;
+}
+
+.study-calendar .react-calendar__tile {
+  position: relative;
+  height: 48px;
+  padding: 7px 4px 15px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.study-calendar .react-calendar__tile:enabled:hover,
+.study-calendar .react-calendar__tile:enabled:focus {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.study-calendar .react-calendar__tile--now {
+  background: rgba(183, 124, 105, 0.13);
+  color: var(--terracotta-deep);
+  font-weight: 700;
+}
+
+.study-calendar .react-calendar__tile--now:enabled:hover {
+  background: rgba(183, 124, 105, 0.2);
+}
+
+.study-calendar .react-calendar__tile--active,
+.study-calendar .react-calendar__tile--active:enabled:hover,
+.study-calendar .react-calendar__tile--active:enabled:focus {
+  background: var(--primary-strong);
+  color: #fbf8f2;
+  font-weight: 600;
+  box-shadow: 0 5px 14px rgba(95, 109, 85, 0.28);
+}
+
+.study-calendar .react-calendar__tile.has-tasks:not(.react-calendar__tile--active) {
+  background: rgba(231, 235, 225, 0.55);
+}
+
+.study-calendar .react-calendar__tile.has-overdue:not(.react-calendar__tile--active) {
+  background: rgba(243, 227, 220, 0.6);
+}
+
+.study-calendar .react-calendar__tile--active .calendar-dot {
+  background: rgba(251, 248, 242, 0.85);
+}
+
+.calendar-dots {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+}
+
+.day-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.day-eyebrow {
+  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--terracotta-deep);
+}
+
+.day-panel-head h2 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.btn-today {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 13px;
+  font-size: 12px;
+}
+
+.day-panel-meta {
+  margin-top: 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.day-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 11px;
+}
+
+.day-tasks .task-card {
+  padding: 13px 14px;
+  border-radius: 14px;
+}
+
+.day-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 38px 18px;
+  border: 1.5px dashed #d8ccbb;
+  border-radius: 15px;
+  margin-top: 13px;
+  text-align: center;
+  color: #a2978a;
+}
+
+.day-empty h3 {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.day-empty p {
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* ---------- Статистика с графиками ---------- */
+
+.stats-view {
+  margin-top: 24px;
+}
+
+.priority-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.priority-summary-item {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--surface-raised);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.priority-summary-item strong {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.priority-summary-item .priority-dot {
+  align-self: center;
+}
+
+.priority-summary-item.priority-overdue {
+  background: var(--rose-soft);
+  border-color: rgba(183, 124, 105, 0.32);
+  color: var(--rose);
+}
+
+.priority-summary-item.priority-overdue svg {
+  align-self: center;
+}
+
+.priority-summary-item.priority-overdue strong {
+  color: var(--rose);
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.chart-card {
+  padding: 17px 17px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(251, 249, 244, 0.96), rgba(245, 240, 231, 0.92));
+  box-shadow: var(--shadow-sm);
+}
+
+.chart-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chart-icon {
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.chart-title h2 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.chart-title p {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.chart-body {
+  margin-top: 8px;
+}
+
+.pie-body {
+  position: relative;
+}
+
+.pie-center {
+  position: absolute;
+  top: calc(50% - 15px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.pie-center strong {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pie-center span {
+  margin-top: 3px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.chart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 54px 24px;
+  border: 1.5px dashed #d3c5b1;
+  border-radius: 22px;
+  background: rgba(248, 245, 239, 0.62);
+  text-align: center;
+  color: #a2978a;
+}
+
+.chart-empty h2 {
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.chart-empty p {
+  max-width: 380px;
+  margin-top: 7px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
 /* ---------- Подтверждение удаления ---------- */
 
 .confirm-dialog {
@@ -1585,6 +2325,11 @@ h1 {
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .calendar-layout,
+  .charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 900px) {
@@ -1703,6 +2448,21 @@ h1 {
 
   .form-row {
     grid-template-columns: 1fr;
+  }
+
+  .priority-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .view-tabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .view-tab {
+    flex: 1;
+    justify-content: center;
+    padding: 0 10px;
   }
 }
 
@@ -1837,10 +2597,47 @@ h1 {
 
   .subject-pill,
   .date-pill,
-  .status-pill {
+  .status-pill,
+  .priority-pill {
     height: 22px;
     padding: 0 7px;
     font-size: 10px;
+  }
+
+  .priority-option {
+    gap: 5px;
+    padding: 0 6px;
+    font-size: 11.5px;
+  }
+
+  .subtask-add {
+    flex-direction: column;
+  }
+
+  .subtask-add-btn {
+    justify-content: center;
+  }
+
+  .calendar-card,
+  .day-panel {
+    padding: 14px;
+  }
+
+  .calendar-card-head {
+    flex-direction: column;
+  }
+
+  .study-calendar .react-calendar__tile {
+    height: 42px;
+    font-size: 11.5px;
+  }
+
+  .calendar-legend {
+    display: none;
+  }
+
+  .priority-summary {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .empty-state {

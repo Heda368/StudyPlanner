@@ -31,9 +31,15 @@ export const NAV_ITEMS = [
 ]
 
 export const SORT_OPTIONS = [
-  { value: 'due-asc', label: 'Сначала ближайшие' },
-  { value: 'due-desc', label: 'Сначала поздние' },
   { value: 'created-desc', label: 'Сначала новые' },
+  { value: 'due-asc', label: 'По сроку' },
+  { value: 'priority', label: 'По приоритету' },
+]
+
+export const MODES = [
+  { id: 'list', label: 'Список' },
+  { id: 'calendar', label: 'Календарь' },
+  { id: 'stats', label: 'Статистика' },
 ]
 
 export const SUBJECT_TONES = 6

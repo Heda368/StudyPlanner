@@ -67,7 +67,8 @@ export function useTasks() {
   }
 
   async function updateTask(id, data) {
-    const task = await saveTask(id, data)
+    const previous = tasks.find((item) => item.id === id)
+    const task = await saveTask(id, data, previous?.subtasks)
 
     setTasks((current) =>
       current.map((item) => {
